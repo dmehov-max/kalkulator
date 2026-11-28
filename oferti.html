@@ -137,7 +137,9 @@ textarea { min-height: 54px; resize: vertical; }
     </fieldset>
 
     <fieldset>
-      <legend>Маршрут и товар</legend>
+      <legend>Задание — „Какво местим и къде“ в офертата</legend>
+      <label class="f">Текст на заданието (от запитването; празно = не се показва)<textarea id="f-task" data-k="task" placeholder="напр. Преместване на офис: 2 дивана, бюро, 4 стола"></textarea></label>
+      <div id="taskDate"></div>
       <div class="grid2">
         <label class="f">От град<input type="text" id="f-fromCity" data-k="fromCity"></label>
         <label class="f">Държава<input type="text" id="f-fromCountry" data-k="fromCountry"></label>
@@ -363,7 +365,7 @@ function fromTemplateOffer(o) {
     period: b(o.preferredPeriod), loadDate: o.loadDate || "", delivery: b(o.deliveryWindow),
     fromCity: b(o.from.city), fromCountry: b(o.from.country), fromAddr: b(o.from.addr),
     toCity: b(o.to.city), toCountry: b(o.to.country), toAddr: b(o.to.addr),
-    km: o.km || "", volume: o.volume || "", weight: o.weightKg || "", service: b(o.service), vehicle: b(o.vehicle),
+    task: b(o.task), km: o.km || "", volume: o.volume || "", weight: o.weightKg || "", service: b(o.service), vehicle: b(o.vehicle),
     lines: o.lines.map(l => ({ name: l.bg, desc: b(l.q), amount: l.amount })),
     addons: o.addons.map(a => ({ name: a.bg, desc: b(a.d), amount: a.amount })),
     conditions: (o.conditions || []).map(c => ({ title: b(c.b), text: b(c.s) })),
@@ -387,7 +389,7 @@ function toOffer(s) {
     payMethods: ["bank", "cash", "card"].filter(k => (s.payMethods || ["bank", "cash"]).includes(k)),
     from: { city: B(s.fromCity), country: B(s.fromCountry), addr: B(s.fromAddr) },
     to: { city: B(s.toCity || "…"), country: B(s.toCountry), addr: B(s.toAddr) },
-    km: +s.km || null, stage: s.stage, preferredPeriod: B(s.period || "предстои да се уточни"),
+    task: B(s.task), km: +s.km || null, stage: s.stage, preferredPeriod: B(s.period || "предстои да се уточни"),
     loadDate: s.loadDate || (s.kind === "domestic" ? "" : s.issued || TODAY), deliveryWindow: B(s.kind === "domestic" ? "" : s.delivery),
     volume: +s.volume || 0, weightKg: +s.weight || 0, service: B(s.service), vehicle: B(s.vehicle),
     coordinator: { name: B(s.coName), initials, role: B(s.coRole), phone: s.coPhone || "", phone2: s.coPhone2 || "", email: s.coEmail || "", photo: s.coPhoto || "" },
@@ -426,10 +428,12 @@ function fillInputs() {
 }
 function renderStageFields() {
   if (S.kind === "domestic") {
-    $("stageFields").innerHTML = `<label class="f">Дата на преместване (по желание)<input type="date" id="f-loadDate" data-k="loadDate" value="${esc(S.loadDate)}"></label>
-      <p class="hint" style="grid-column:1/-1">Клиентът вижда цена без ДДС и бутон „Приемам офертата“.</p>`;
+    // Додо, 28.11.2026: датата е в „Задание“, до списъка на багажа
+    $("taskDate").innerHTML = `<label class="f">Дата на преместване (празно = не се показва)<input type="date" id="f-loadDate" data-k="loadDate" value="${esc(S.loadDate)}"></label>`;
+    $("stageFields").innerHTML = `<p class="hint" style="grid-column:1/-1">Клиентът вижда бутон „Приемам офертата“. Датата и адресите се пишат в „Задание“.</p>`;
     return;
   }
+  $("taskDate").innerHTML = "";
   $("stageFields").innerHTML = S.stage === "indicative"
     ? `<label class="f" style="grid-column:1/-1">Желан период<input type="text" id="f-period" data-k="period" value="${esc(S.period)}" placeholder="напр. втората половина на ноември 2026"></label>
        <p class="hint" style="grid-column:1/-1">Клиентът вижда „≈“ пред сумата и бутон „Изберете дати за точна цена“.</p>`

@@ -1,5 +1,5 @@
 <!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1MS67Y7RwMWXfLRWcdEb6sxwLU7qFgbLi1CPoj1Lgwc=' 'sha256-aid4EgVc6wLFZBBkUSSBZ0scA8B98iNCQyQYrVqqHYA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://ncwiyhndgyssepaqyiss.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iwpwLrcEvzCOib4aml8YfOzZBIPOxDglKykZvYhsQpI=' 'sha256-aid4EgVc6wLFZBBkUSSBZ0scA8B98iNCQyQYrVqqHYA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://ncwiyhndgyssepaqyiss.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 </head><body style="margin:0">
@@ -813,13 +813,15 @@ function render() {
   const facts = [
     [t.fFrom, `${L(o.from.city)}, ${L(o.from.country)}`, L(o.from.addr)],
     [t.fTo, `${L(o.to.city)}, ${L(o.to.country)}`, L(o.to.addr)],
-    [intl ? t.fLoad : t.fDate, ind || !o.loadDate ? t.tbd : date(o.loadDate), ind ? t.wished(L(o.preferredPeriod)) : ""],
+    // Додо, 28.11.2026: в България без дата няма ред „Предстои да се уточни“
+    [intl ? t.fLoad : t.fDate, ind || !o.loadDate ? (intl ? t.tbd : "") : date(o.loadDate), ind ? t.wished(L(o.preferredPeriod)) : ""],
     [t.fDel, ind ? t.tbd : L(o.deliveryWindow), ""],
     [t.fVol, o.volume ? `${o.volume} m³${o.weightKg ? " · " + o.weightKg + " kg" : ""}` : "", ""],
     [t.fSvc, L(o.service), L(o.vehicle)],
     [t.fDist, o.km ? `≈ ${o.km} km` : "", ""]
   ].filter(f => f[1]);
-  $("facts").innerHTML = facts.map(([k, v, s]) => `<div class="fact"><span class="eyebrow">${k}</span><span class="v">${esc(v)}</span>${s ? `<span class="s">${esc(s)}</span>` : ""}</div>`).join("");
+  // Додо, 28.11.2026: текстът на заданието от запитването, над фактите
+  $("facts").innerHTML = (L(o.task) ? `<p class="task" style="grid-column:1/-1;margin:0;padding:12px 0;border-bottom:1px solid var(--line)">${esc(L(o.task))}</p>` : "") + facts.map(([k, v, s]) => `<div class="fact"><span class="eyebrow">${k}</span><span class="v">${esc(v)}</span>${s ? `<span class="s">${esc(s)}</span>` : ""}</div>`).join("");
   const c = o.coordinator;
   const sc = ind ? t.condInd : t.condFix;
   $("cond").innerHTML = (intl ? `<li><span class="ic">€</span><div><b>${sc[0]}</b><span class="s">${sc[1]}</span></div></li>` : "") + o.conditions.map(x => `<li><span class="ic">!</span><div><b>${esc(L(x.b))}</b><span class="s">${esc(L(x.s))}</span></div></li>`).join("");
